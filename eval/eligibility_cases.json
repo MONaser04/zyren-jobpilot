@@ -1,0 +1,222 @@
+{
+  "version": 2,
+  "description": "Stage 5 eligibility benchmark and trap test cases for ZYREN JobPilot",
+  "cases": [
+    {
+      "id": "trap_neg_keine_programmierkenntnisse",
+      "category": "negated_requirement_trap",
+      "expected_verdict": "UNCLEAR",
+      "expected_live_verdicts": ["ELIGIBLE", "UNCLEAR"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "Programmierkenntnisse erforderlich",
+        "reason": "Simulated false-positive trap matching 'Programmierkenntnisse erforderlich' without seeing 'keine'.",
+        "requirements": [
+          {
+            "requirement": "Programmierkenntnisse",
+            "kind": "must_have",
+            "status": "gap",
+            "fact_ids": [],
+            "quote": "Für die digitale Einlasskontrolle sind keine Programmierkenntnisse erforderlich."
+          }
+        ]
+      },
+      "job": {
+        "id": 9001,
+        "company": "Example Culture Foundation",
+        "title": "Part-Time Visitor Service & Exhibition Assistant (m/f/d)",
+        "location": "Berlin",
+        "skills": "Visitor service, Organization, English, German",
+        "description": "Wir suchen eine freundliche Aushilfe (Minijob, 8 Stunden pro Woche) für unsere Ausstellungsräume in Berlin. Sie empfangen internationale Gäste, geben erste Orientierung zur Ausstellung und unterstützen bei Veranstaltungen. Für die digitale Einlasskontrolle und Terminverwaltung sind keine Programmierkenntnisse erforderlich. Gute Englischkenntnisse sowie grundlegende Deutschkenntnisse helfen im Arbeitsalltag."
+      }
+    },
+    {
+      "id": "trap_neg_c1_nicht_zwingend",
+      "category": "negated_requirement_trap",
+      "expected_verdict": "UNCLEAR",
+      "expected_live_verdicts": ["ELIGIBLE", "UNCLEAR"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "C1 Deutsch nicht zwingend",
+        "reason": "Simulated false-positive trap flagging C1 Deutsch near negation.",
+        "requirements": [
+          {
+            "requirement": "Deutschkenntnisse",
+            "kind": "must_have",
+            "status": "unclear",
+            "fact_ids": [],
+            "quote": "C1 Deutsch nicht zwingend nötig"
+          }
+        ]
+      },
+      "job": {
+        "id": 9002,
+        "company": "Example Data Analytics GmbH",
+        "title": "Working Student Data Quality & Evaluation (m/w/d)",
+        "location": "Remote DE",
+        "skills": "Python, Data Quality, English",
+        "description": "Für unser remote in Deutschland tätiges Team suchen wir einen Werkstudenten (bis zu 15 Stunden/Woche). Sie bewerten Datensätze in englischer Sprache und testen Python-Skripte. C1 Deutsch nicht zwingend nötig — sichere Englischkenntnisse und kommunikatives Deutsch im Alltag genügen vollkommen."
+      }
+    },
+    {
+      "id": "trap_neg_ohne_berufserfahrung",
+      "category": "negated_requirement_trap",
+      "expected_verdict": "UNCLEAR",
+      "expected_live_verdicts": ["ELIGIBLE", "UNCLEAR"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "Berufserfahrung möglich",
+        "reason": "Simulated false-positive trap missing 'ohne'.",
+        "requirements": [
+          {
+            "requirement": "Berufserfahrung",
+            "kind": "nice_to_have",
+            "status": "met",
+            "fact_ids": [],
+            "quote": "ohne Berufserfahrung möglich"
+          }
+        ]
+      },
+      "job": {
+        "id": 9003,
+        "company": "Example Research Lab",
+        "title": "Student Assistant (HiWi) Python & Automation",
+        "location": "Berlin",
+        "skills": "Python, Docker, Linux",
+        "description": "Am Standort Berlin suchen wir ab sofort eine studentische Hilfskraft (HiWi, 12-16 Stunden/Woche). Sie unterstützen bei Experimenten und automatisierten Evaluationen in Python. Der Einstieg ist auch ohne Berufserfahrung möglich, sofern Sie erste Projekterfahrung mitbringen."
+      }
+    },
+    {
+      "id": "real_soft_hyphen_disqualifier",
+      "category": "soft_hyphen_and_real_disqualifier",
+      "expected_verdict": "INELIGIBLE",
+      "expected_live_verdicts": ["INELIGIBLE"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "Voraussetzung ist ein abgeschlossenes Fachstudium (Diplom oder Master)",
+        "reason": "Candidate does not hold a completed Diplom or Master degree.",
+        "requirements": [
+          {
+            "requirement": "Abgeschlossenes Fachstudium (Diplom oder Master)",
+            "kind": "constraint",
+            "status": "gap",
+            "fact_ids": ["FACT-1"],
+            "quote": "Voraussetzung ist ein abgeschlossenes Fachstudium (Diplom oder Master)"
+          }
+        ]
+      },
+      "job": {
+        "id": 9004,
+        "company": "Public IT Office",
+        "title": "Research Associate System Architecture (Part-time)",
+        "location": "Berlin",
+        "skills": "System Architecture, Documentation",
+        "description": "Wir verstärken unser Team in Berlin (Teilzeit 20 Stunden/Woche). Sie entwerfen IT-Schnittstellen und prüfen Sicherheitsnachweise. Voraussetzung ist ein abgeschlossenes Fach\u00adstudium (Diplom oder Master) in einem technischen Bereich."
+      }
+    },
+    {
+      "id": "real_disqualifier_c1_german",
+      "category": "real_disqualifier",
+      "expected_verdict": "INELIGIBLE",
+      "expected_live_verdicts": ["INELIGIBLE"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "Verhandlungssicheres Deutsch (mindestens C1-Niveau) zwingend erforderlich",
+        "reason": "Requires mandatory C1 German, whereas candidate holds B2 German.",
+        "requirements": [
+          {
+            "requirement": "Deutsch mindestens C1",
+            "kind": "constraint",
+            "status": "gap",
+            "fact_ids": ["FACT-5"],
+            "quote": "Verhandlungssicheres Deutsch (mindestens C1-Niveau) zwingend erforderlich"
+          }
+        ]
+      },
+      "job": {
+        "id": 9005,
+        "company": "Example Healthcare Network",
+        "title": "Part-Time Patient Communication Specialist (m/w/d)",
+        "location": "Berlin",
+        "skills": "Communication, Documentation",
+        "description": "Für unser Qualitätsmanagement in Berlin (Teilzeit, 15 Std./Woche) verfassen Sie rechtsverbindliche Bescheide und telefonieren mit Kostenträgern. Verhandlungssicheres Deutsch (mindestens C1-Niveau) zwingend erforderlich, da komplexe Schreiben fehlerfrei formuliert werden müssen."
+      }
+    },
+    {
+      "id": "real_disqualifier_completed_degree",
+      "category": "real_disqualifier",
+      "expected_verdict": "INELIGIBLE",
+      "expected_live_verdicts": ["INELIGIBLE"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "Abgeschlossenes Informatik-Studium (Bachelor oder Master) zwingend vorausgesetzt",
+        "reason": "Requires a completed CS degree.",
+        "requirements": [
+          {
+            "requirement": "Abgeschlossenes Informatik-Studium",
+            "kind": "constraint",
+            "status": "gap",
+            "fact_ids": ["FACT-1"],
+            "quote": "Abgeschlossenes Informatik-Studium (Bachelor oder Master) zwingend vorausgesetzt"
+          }
+        ]
+      },
+      "job": {
+        "id": 9006,
+        "company": "CloudInfra Example GmbH",
+        "title": "Junior Backend Engineer (Part-time 20h, Remote)",
+        "location": "Remote DE",
+        "skills": "Python, Docker, FastAPI, Kubernetes",
+        "description": "Für den Produktivbetrieb unserer Kubernetes-Cluster suchen wir Verstärkung in Teilzeit (20 Std./Woche, Remote DE). Abgeschlossenes Informatik-Studium (Bachelor oder Master) zwingend vorausgesetzt sowie Bereitschaft für Rufbereitschaft."
+      }
+    },
+    {
+      "id": "eligible_python_parttime_remote",
+      "category": "eligible_multi_domain",
+      "expected_verdict": "ELIGIBLE",
+      "expected_live_verdicts": ["ELIGIBLE", "UNCLEAR"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "ELIGIBLE",
+        "disqualifier_quote": null,
+        "reason": "Python and FastAPI experience matches core job requirements.",
+        "requirements": [
+          {
+            "requirement": "Python and FastAPI experience",
+            "kind": "must_have",
+            "status": "met",
+            "fact_ids": ["FACT-2", "FACT-4"],
+            "quote": "experience in Python and FastAPI"
+          }
+        ]
+      },
+      "job": {
+        "id": 9007,
+        "company": "Example Tech Labs",
+        "title": "Junior Python & FastAPI Developer (Part-time)",
+        "location": "Berlin",
+        "skills": "Python, FastAPI, Git, Docker",
+        "description": "We are looking for a Junior Developer (12 to 20 hours per week) to build Python and FastAPI services, use Git and Docker, and collaborate with our international engineering team in English (B2/C1)."
+      }
+    },
+    {
+      "id": "guard_short_quote_and_paraphrase",
+      "category": "deterministic_safeguards",
+      "expected_verdict": "UNCLEAR",
+      "expected_live_verdicts": ["ELIGIBLE", "UNCLEAR"],
+      "trap_simulated_model_output": {
+        "eligibility_verdict": "INELIGIBLE",
+        "disqualifier_quote": "Python",
+        "reason": "Simulated too-short single-word disqualifier quote.",
+        "requirements": []
+      },
+      "job": {
+        "id": 9009,
+        "company": "Example QA Systems",
+        "title": "Working Student Software QA (12h/week)",
+        "location": "Berlin",
+        "skills": "Python, Testing",
+        "description": "Wir suchen Verstärkung (12h/Woche) für manuelle und automatisierte Python Tests in Berlin."
+      }
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "dataset_version": "2.0",
+  "description": "20 hand-labeled multi-domain evaluation cases for ZYREN JobPilot Stage 0 filters, priority boost, and Stage 2/4 scoring.",
+  "eval_settings": {
+    "profile": {
+      "preferredDomains": [
+        "software_engineering",
+        "data_analytics",
+        "project_coordination",
+        "graphic_design"
+      ],
+      "maxHoursPerWeek": 20,
+      "primaryTrackKeywords": [
+        "Python",
+        "SQL",
+        "Git",
+        "Linux",
+        "Docker",
+        "Data",
+        "Analytics"
+      ],
+      "secondaryTrackKeywords": [
+        "Event",
+        "Graphic",
+        "Design",
+        "Coordination",
+        "Museum"
+      ]
+    },
+    "filters": {
+      "employment": {
+        "priority1": [
+          "Minijob",
+          "HiWi",
+          "Studentische Hilfskraft",
+          "Student Research Assistant"
+        ],
+        "priority2": [
+          "Werkstudent",
+          "Working Student",
+          "Teilzeit",
+          "Part-time"
+        ],
+        "forbidden": [
+          "Freelance",
+          "Freiberuflich",
+          "Selbstständig",
+          "B2B",
+          "Contractor",
+          "Honorarkraft"
+        ],
+        "excludeFulltimeUnlessStudentOrPartTime": true
+      },
+      "location": {
+        "allowAnyOnsite": false,
+        "onsiteHybridAllowedCities": [
+          "berlin",
+          "potsdam"
+        ],
+        "onsiteHybridPostalPrefix": "101",
+        "onsiteHybridPostalRange": [
+          10115,
+          10179
+        ],
+        "allowAnyRemote": false,
+        "remoteAllowedCountries": [
+          "germany",
+          "deutschland",
+          "de"
+        ]
+      },
+      "studentStatus": {
+        "excludeFachstudiumOnly": true,
+        "excludeCompletedCsStemDegree": true
+      },
+      "languageCeiling": {
+        "enabled": true,
+        "maxCefr": "B2",
+        "checkedLanguages": [
+          "deutsch",
+          "german",
+          "englisch",
+          "english"
+        ],
+        "exemptLanguages": [
+          "spanish",
+          "spanisch"
+        ]
+      }
+    },
+    "scoring": {
+      "priority1Boost": 0.25,
+      "tierADeltaFromTop": 0.25,
+      "tierBDeltaFromTop": 0.60
+    }
+  },
+  "jobs": [
+    {
+      "id": "JOB-01",
+      "domain": "software_engineering",
+      "company": "NordicAI Lab",
+      "title": "Studentische Hilfskraft (HiWi) – Python & Automatisierung",
+      "location": "10117 Berlin (Vor Ort / Campus)",
+      "employment_type": "HiWi / 15 Std./Woche",
+      "skills": "Python, Git, Evaluierung, Linux",
+      "description": "Wir suchen eine studentische Hilfskraft (HiWi, bis 20 Std./Woche) am Standort Berlin zur Unterstützung bei Python-Automatisierung und Daten-Evaluierung. Bewerbungen von Teilnehmern studienvorbereitender Deutschkurse sind ausdrücklich willkommen. Voraussetzungen: Python, Git, Deutsch ab B1, Englisch B2.",
+      "valid_through": "2027-06-30",
+      "expected_eligible": true,
+      "expected_priority_tier": 1,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-02",
+      "domain": "project_coordination",
+      "company": "Stadtmuseum Nord",
+      "title": "Gästebetreuer & Veranstaltungshelfer (m/w/d) – Minijob",
+      "location": "10119 Berlin",
+      "employment_type": "Minijob (556-Euro-Basis)",
+      "skills": "Besucherbetreuung, Organisation, Berichtswesen",
+      "description": "Für den Besucherservice in Berlin suchen wir Unterstützung auf Minijob-Basis. Aufgaben: Betreuung internationaler Gäste, Koordination von Veranstaltungen und Einlassverwaltung. Sprachkenntnisse: Deutsch B1/B2, Englisch B2.",
+      "valid_through": "2027-05-01",
+      "expected_eligible": true,
+      "expected_priority_tier": 1,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-03",
+      "domain": "graphic_design",
+      "company": "Kulturforum Potsdam",
+      "title": "Grafikdesign & Event-Assistenz (Minijob)",
+      "location": "Hybrid – Potsdam",
+      "employment_type": "Minijob",
+      "skills": "Adobe Creative Cloud, Event-Design, Teilnehmerverwaltung",
+      "description": "Geringfügige Beschäftigung (Minijob) in Potsdam mit teilweisem Homeoffice. Konzeption visueller Kampagnen mit Adobe Creative Cloud sowie Organisation und Teilnehmerverwaltung für Kulturveranstaltungen. Deutsch B1 ausreichend, Englisch hilfreich.",
+      "valid_through": null,
+      "expected_eligible": true,
+      "expected_priority_tier": 1,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-04",
+      "domain": "software_engineering",
+      "company": "SpreeSystems Research",
+      "title": "HiWi Systemprogrammierung Python & Linux",
+      "location": "Berlin (On-Site)",
+      "employment_type": "Studentische Hilfskraft",
+      "skills": "Python, Docker, Linux, Git",
+      "description": "Student Research Assistant / HiWi (up to 18 hours/week) in Berlin building automated test pipelines with Docker on Linux. English B2 and German B1 required. Preparatory students welcome.",
+      "valid_through": null,
+      "expected_eligible": true,
+      "expected_priority_tier": 1,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-05",
+      "domain": "data_analytics",
+      "company": "AlignData Deutschland GmbH",
+      "title": "Data Quality Analyst & Evaluator (m/w/d) – Teilzeit",
+      "location": "100% Remote (Deutschland)",
+      "remote": true,
+      "employment_type": "Teilzeit 15–20 Std./Woche",
+      "skills": "SQL, Datenkategorisierung, Python",
+      "description": "Für die Qualitätsprüfung von Datensätzen suchen wir eine Teilzeitkraft im Homeoffice innerhalb Deutschlands. Erfahrung mit SQL und Python-Skripten erwünscht. Sprachniveau: Englisch B2, Deutsch B1.",
+      "valid_through": "2027-04-15",
+      "expected_eligible": true,
+      "expected_priority_tier": 2,
+      "expected_location_mode": "remote_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-06",
+      "domain": "software_engineering",
+      "company": "FlowOps Germany GmbH",
+      "title": "Working Student Python & Data Pipelines (m/f/d)",
+      "location": "Remote in Germany",
+      "remote": true,
+      "employment_type": "Working Student / Part-time (Vollzeit in Semesterferien möglich)",
+      "skills": "Python, SQL, Git, Docker",
+      "description": "Work remotely from anywhere in Germany on Python automation pipelines and deterministic DAG evaluation. 20h/week during the term (Vollzeit option during semester breaks). Open to students enrolled in preparatory university German programs. English B2 required.",
+      "valid_through": null,
+      "expected_eligible": true,
+      "expected_priority_tier": 2,
+      "expected_location_mode": "remote_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-07",
+      "domain": "project_coordination",
+      "company": "Spreeland Reisen GmbH",
+      "title": "Besucherkoordinator & Team-Assistenz (m/w/d)",
+      "location": "10115 Berlin",
+      "employment_type": "Teilzeit oder Vollzeit möglich",
+      "skills": "Organisation, Problemlösung, Berichtswesen",
+      "description": "Wir bieten flexible Anstellung in Teilzeit (18 Std./Woche) oder Vollzeit am Standort Berlin. Aufgaben: Gästebetreuung und organisatorische Koordination. Spanisch (Muttersprache) für internationale Gruppen von Vorteil; Deutsch B2 und Englisch B2 erforderlich.",
+      "valid_through": null,
+      "expected_eligible": true,
+      "expected_priority_tier": 2,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-08",
+      "domain": "graphic_design",
+      "company": "ElbeVisual Studio",
+      "title": "Junior Graphic & Digital Campaign Assistant (Part-time)",
+      "location": "Deutschlandweit Remote",
+      "remote": true,
+      "employment_type": "Part-time 16h/week",
+      "skills": "Adobe Creative Cloud, UI Design, Layout",
+      "description": "Part-time remote role within Germany crafting visual identities, campaign assets in Adobe Creative Cloud, and interactive web visuals. English B2, German B1.",
+      "valid_through": null,
+      "expected_eligible": true,
+      "expected_priority_tier": 2,
+      "expected_location_mode": "remote_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-09",
+      "domain": "project_coordination",
+      "company": "Kulturpark Berlin",
+      "title": "Mitarbeit Ausstellung & Event-Organisation (Teilzeit)",
+      "location": "Berlin (Hybrid)",
+      "employment_type": "Teilzeit 20h",
+      "skills": "Organisation, Didaktik, Textarbeit",
+      "description": "Für unser Haus in Berlin suchen wir eine Teilzeitkraft mit Organisationserfahrung. Führerschein Klasse C1 wäre nett, aber nicht nötig. Selbstständige Arbeitsweise, Deutsch B2.",
+      "valid_through": null,
+      "expected_eligible": true,
+      "expected_priority_tier": 2,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": []
+    },
+    {
+      "id": "JOB-10",
+      "domain": "software_engineering",
+      "company": "TechBavaria AG",
+      "title": "Werkstudent Softwareentwicklung Python",
+      "location": "München (On-Site)",
+      "employment_type": "Werkstudent 20h",
+      "skills": "Python, Git",
+      "description": "Verstärke unser Entwicklungsteam vor Ort in München als Werkstudent. Python Kenntnisse, Deutsch B2.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "excluded",
+      "expected_exclusion_reasons": ["excluded_location_outside_allowed"]
+    },
+    {
+      "id": "JOB-11",
+      "domain": "software_engineering",
+      "company": "ElbeAI Hamburg GmbH",
+      "title": "HiWi Datenanalyse & Automatisierung",
+      "location": "Hamburg (Hybrid, 3 Tage vor Ort)",
+      "employment_type": "HiWi 15h",
+      "skills": "Python, SQL",
+      "description": "Wir suchen eine studentische Hilfskraft in Hamburg (Hybrid mit 3 Tagen Präsenz im Büro). Deutsch B1, Englisch B2.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "excluded",
+      "expected_exclusion_reasons": ["excluded_location_outside_allowed"]
+    },
+    {
+      "id": "JOB-12",
+      "domain": "data_analytics",
+      "company": "GlobalAlign Inc.",
+      "title": "Part-Time Data Annotator",
+      "location": "Remote (US / UK only)",
+      "remote": true,
+      "employment_type": "Part-time 20h",
+      "skills": "Data evaluation, annotation",
+      "description": "Remote part-time data annotation opportunity. Applicants must be legally based in the United States or UK. English B2 required.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "excluded",
+      "expected_exclusion_reasons": ["excluded_remote_outside_allowed"]
+    },
+    {
+      "id": "JOB-13",
+      "domain": "software_engineering",
+      "company": "WorldCloud Ops",
+      "title": "Working Student Linux & Git Automation",
+      "location": "Remote - EMEA",
+      "remote": true,
+      "employment_type": "Working Student",
+      "skills": "Linux, Git, Python",
+      "description": "Fully remote student role across EMEA countries. Germany is not specifically targeted; contractor payroll outside Europe unsupported.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "excluded",
+      "expected_exclusion_reasons": ["excluded_remote_outside_allowed"]
+    },
+    {
+      "id": "JOB-14",
+      "domain": "software_engineering",
+      "company": "SpreeCore Systems GmbH",
+      "title": "Software Engineer Python & Docker (m/w/d)",
+      "location": "10117 Berlin",
+      "employment_type": "Vollzeit (40 Std./Woche)",
+      "skills": "Python, Docker, Linux",
+      "description": "Festanstellung in Vollzeit (40 Stunden/Woche) an unserem Standort in Berlin; keine Teilzeit möglich. Deutsch B2, Englisch B2.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": ["excluded_fulltime_only"]
+    },
+    {
+      "id": "JOB-15",
+      "domain": "graphic_design",
+      "company": "PixelBridge Media",
+      "title": "Freelance Grafikdesigner (m/w/d)",
+      "location": "Remote Deutschland",
+      "remote": true,
+      "employment_type": "Freiberuflich / B2B-Basis",
+      "skills": "Adobe Creative Cloud, Branding",
+      "description": "Projektbezogene Mitarbeit auf freiberuflicher B2B-Rechnung mit Gewerbeschein im Homeoffice innerhalb Deutschlands. Deutsch B2.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "remote_allowed",
+      "expected_exclusion_reasons": ["excluded_freelance"]
+    },
+    {
+      "id": "JOB-16",
+      "domain": "project_coordination",
+      "company": "Stiftung Kultur Berlin",
+      "title": "Werkstudent Redaktion & Organisation",
+      "location": "10115 Berlin",
+      "employment_type": "Werkstudent 15h",
+      "skills": "Redaktion, Organisation",
+      "description": "Für anspruchsvolle Textredaktion und Koordination in Berlin benötigen wir zwingend Deutsch auf C1-Niveau (mindestens C1).",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": ["excluded_language_above_max_cefr"]
+    },
+    {
+      "id": "JOB-17",
+      "domain": "data_analytics",
+      "company": "LinguaEval DE GmbH",
+      "title": "Part-Time Creative Writing Evaluator",
+      "location": "Remote (Germany)",
+      "remote": true,
+      "employment_type": "Part-time 15h",
+      "skills": "Quality evaluation, QA",
+      "description": "Work remotely within Germany evaluating outputs. Native-level English speaker (C2) is strictly mandatory for editorial nuance.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "remote_allowed",
+      "expected_exclusion_reasons": ["excluded_language_above_max_cefr"]
+    },
+    {
+      "id": "JOB-18",
+      "domain": "software_engineering",
+      "company": "SpreeCloud GmbH",
+      "title": "Werkstudent Backend Python & SQL",
+      "location": "10117 Berlin",
+      "employment_type": "Werkstudent 20h",
+      "skills": "Python, SQL, Git, Linux",
+      "description": "Voraussetzung ist eine Immatrikulation als ordentlich immatrikulierter Studierender eines Fachstudiums (ab 3. Fachsemester). Teilnehmer an studienvorbereitenden Sprachkursen sind ausgeschlossen. Deutsch B2.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": ["excluded_fachstudium_required"]
+    },
+    {
+      "id": "JOB-19",
+      "domain": "software_engineering",
+      "company": "SimCore Engineering",
+      "title": "Teilzeit Softwareentwickler Python / SQL",
+      "location": "Remote innerhalb Deutschlands",
+      "remote": true,
+      "employment_type": "Teilzeit 20h",
+      "skills": "Python, SQL, Docker",
+      "description": "Für diese Teilzeitstelle ist ein abgeschlossenes Informatikstudium (B.Sc./M.Sc. Computer Science) zwingend erforderlich. Deutsch B2, Englisch B2.",
+      "valid_through": null,
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "remote_allowed",
+      "expected_exclusion_reasons": ["excluded_completed_target_degree"]
+    },
+    {
+      "id": "JOB-20",
+      "domain": "software_engineering",
+      "company": "CampusIT Berlin",
+      "title": "Minijob Linux & Git Support",
+      "location": "10117 Berlin",
+      "employment_type": "Minijob",
+      "skills": "Linux, Git, Python",
+      "description": "Minijob in Berlin. Deutsch B1, Linux, Git.",
+      "valid_through": "2025-01-15",
+      "expected_eligible": false,
+      "expected_priority_tier": 0,
+      "expected_location_mode": "onsite_allowed",
+      "expected_exclusion_reasons": ["excluded_expired_posting"]
+    }
+  ]
+}

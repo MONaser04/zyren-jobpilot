@@ -1,0 +1,124 @@
+{
+  "id": "zyren-live-dashboard",
+  "name": "ZYREN JobPilot - Live Dashboard",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ZYREN JobPilot — Live Dashboard\n\nOpen the URL below anytime in your browser to inspect live stats and switch execution mode with 1 click (**Approval**, **Auto Smart**, or **Auto Full — No Gmail**) — works 24/7 even while the main pipeline is running:\n\n- **Interactive Dashboard:** http://localhost:5678/webhook/jobpilot-dashboard\n- **Raw JSON Endpoint:** http://localhost:5678/webhook/jobpilot-dashboard?format=json",
+        "height": 220,
+        "width": 560,
+        "color": 4
+      },
+      "id": "dashboard-sticky-note",
+      "name": "Dashboard Help Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "jobpilot-dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "dashboard-webhook",
+      "name": "Dashboard Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -380,
+        40
+      ],
+      "webhookId": "zyren-jobpilot-live-dashboard"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import json\nimport sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom dashboard_stats import collect_dashboard_stats, render_dashboard_html, update_pipeline_mode\n\nfmt = 'html'\nset_mode = ''\ntry:\n    items_list = _items\nexcept NameError:\n    try:\n        items_list = _input.all()\n    except Exception:\n        items_list = []\n\ntry:\n    first = items_list[0] if items_list else {}\n    first_json = first.get('json') if isinstance(first, dict) else getattr(first, 'json', {})\n    query = (first_json or {}).get('query') or {}\n    req_fmt = str(query.get('format') or 'html').strip().lower()\n    if req_fmt == 'json':\n        fmt = 'json'\n    req_mode = str(query.get('set_mode') or '').strip().lower()\n    if req_mode in ('approval', 'auto_smart', 'auto_full'):\n        set_mode = req_mode\nexcept Exception:\n    fmt = 'html'\n    set_mode = ''\n\nif set_mode:\n    update_pipeline_mode(set_mode)\n\nstats = collect_dashboard_stats()\nif fmt == 'json':\n    body = json.dumps(stats, indent=2, ensure_ascii=False)\n    content_type = 'application/json; charset=utf-8'\nelse:\n    body = render_dashboard_html(stats)\n    content_type = 'text/html; charset=utf-8'\n\nreturn [\n    {\n        'json': {\n            'body': body,\n            'content_type': content_type,\n            'format': fmt,\n        }\n    }\n]\n"
+      },
+      "id": "build-live-dashboard",
+      "name": "Build Live Dashboard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -120,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": 200,
+          "enableStreaming": false,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $json.content_type }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, OPTIONS"
+              }
+            ]
+          }
+        }
+      },
+      "id": "respond-live-dashboard",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        160,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Dashboard Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build Live Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Live Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

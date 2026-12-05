@@ -1,0 +1,42 @@
+{
+  "facts_version": 1,
+  "facts_blob_hash": "example-replace-via-extract-facts-py",
+  "cv_sha256": "",
+  "facts": [
+    {
+      "id": "FACT-1",
+      "text": "2022–2026: B.Sc. Computer Science (Example University)",
+      "confirmed": true,
+      "source": "cv_source.docx:education:edu-1",
+      "role_id": "edu-1"
+    },
+    {
+      "id": "FACT-2",
+      "text": "06.2024–Present: Junior Software Developer at Acme Tech GmbH (Python, FastAPI, PostgreSQL, Docker)",
+      "confirmed": true,
+      "source": "cv_source.docx:experience:exp-1",
+      "role_id": "exp-1"
+    },
+    {
+      "id": "FACT-3",
+      "text": "06.2024–Present (Junior Software Developer): Built automated REST API test suites and CI pipelines with GitHub Actions",
+      "confirmed": true,
+      "source": "cv_source.docx:experience:exp-1",
+      "role_id": "exp-1"
+    },
+    {
+      "id": "FACT-4",
+      "text": "Programming Languages: Python, SQL, TypeScript",
+      "confirmed": true,
+      "source": "cv_source.docx:skills:skill-1",
+      "role_id": "skill-1"
+    },
+    {
+      "id": "FACT-5",
+      "text": "Languages: English (C1), German (B2)",
+      "confirmed": true,
+      "source": "cv_source.docx:skills:skill-2",
+      "role_id": "skill-2"
+    }
+  ]
+}

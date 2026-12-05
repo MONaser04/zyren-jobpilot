@@ -1,0 +1,87 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.45.0
+    container_name: job-agent-n8n
+    restart: unless-stopped
+    mem_limit: 2g
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    dns_opt:
+      - timeout:2
+      - attempts:3
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Europe/Berlin}
+      - TZ=${TZ:-Europe/Berlin}
+      - N8N_RESTRICT_FILE_ACCESS_TO=/workspace
+      - N8N_RUNNERS_MODE=external
+      - N8N_RUNNERS_BROKER_LISTEN_ADDRESS=0.0.0.0
+      - N8N_RUNNERS_AUTH_TOKEN=${N8N_RUNNERS_AUTH_TOKEN:?N8N_RUNNERS_AUTH_TOKEN must be set in .env}
+      - N8N_RUNNERS_TASK_TIMEOUT=21600
+      - N8N_RUNNERS_TASK_REQUEST_TIMEOUT=180
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+      - N8N_USE_WORKFLOW_PUBLICATION_SERVICE=true
+      - EXECUTIONS_DATA_SAVE_ON_ERROR=all
+      - EXECUTIONS_DATA_SAVE_ON_SUCCESS=none
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=72
+      - EXECUTIONS_DATA_PRUNE_MAX_COUNT=250
+      - N8N_EVENTBUS_LOGWRITER_KEEPLOGCOUNT=2
+      - N8N_EVENTBUS_LOGWRITER_MAXFILESIZEINKB=2048
+      - N8N_EVENTBUS_LOGWRITER_MAXTOTALMESSAGESPERFILE=2000
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./:/workspace
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 150s
+
+  task-runners:
+    build:
+      context: .
+      dockerfile: Dockerfile.runners
+    container_name: job-agent-runners
+    restart: unless-stopped
+    mem_limit: 2g
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    dns_opt:
+      - timeout:2
+      - attempts:3
+    environment:
+      - N8N_RUNNERS_TASK_BROKER_URI=http://n8n:5679
+      - N8N_RUNNERS_AUTH_TOKEN=${N8N_RUNNERS_AUTH_TOKEN:?N8N_RUNNERS_AUTH_TOKEN must be set in .env}
+      - N8N_RUNNERS_LAUNCHER_LOG_LEVEL=info
+      - N8N_RUNNERS_MAX_CONCURRENCY=2
+      - N8N_RUNNERS_TASK_TIMEOUT=21600
+      - N8N_RUNNERS_TASK_REQUEST_TIMEOUT=180
+      - N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT=0
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - TMPDIR=/tmp
+      - PYTHONDONTWRITEBYTECODE=1
+    volumes:
+      - ./:/workspace
+      - jobpilot_sqlite:/data/sqlite
+    depends_on:
+      n8n:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5680/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  n8n_data:
+  jobpilot_sqlite:

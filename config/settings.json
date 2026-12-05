@@ -1,0 +1,246 @@
+{
+  "mode": "approval",
+  "dailyCostCapUsd": 0,
+  "dailyAiPassCap": 0,
+  "maxJobsPerRun": 0,
+  "maxRankAttempts": 3,
+  "rerankAggregation": "max",
+  "approval": {
+    "channel": "gmail",
+    "pauseForGmail": true,
+    "approveLabel": "Approve",
+    "declineLabel": "Decline"
+  },
+  "profile": {
+    "displayName": "Your Name",
+    "headerLine": "Your Name | City, Country | you@example.com | github.com/yourhandle",
+    "senderCity": "Your City",
+    "headline": "",
+    "preferredDomains": [],
+    "primaryTrackKeywords": [],
+    "secondaryTrackKeywords": [],
+    "offTrackTitleKeywords": [],
+    "studentStatus": "",
+    "studentInstitution": "",
+    "targetDegree": "",
+    "completedDegrees": [],
+    "maxHoursPerWeek": 40,
+    "languageCeiling": {
+      "enabled": false,
+      "maxCefr": "C2",
+      "checkedLanguages": [],
+      "exemptLanguages": []
+    }
+  },
+  "filters": {
+    "employment": {
+      "priority1": [],
+      "priority2": [],
+      "forbidden": [
+        "Freelance",
+        "Freiberuflich",
+        "Selbstständig",
+        "B2B",
+        "Contractor",
+        "Honorarkraft"
+      ],
+      "excludeFulltimeUnlessStudentOrPartTime": false
+    },
+    "location": {
+      "allowAnyOnsite": true,
+      "onsiteHybridAllowedCities": [],
+      "onsiteHybridPostalPrefix": "",
+      "onsiteHybridPostalRange": [],
+      "allowAnyRemote": true,
+      "remoteAllowedCountries": []
+    },
+    "studentStatus": {
+      "excludeFachstudiumOnly": false,
+      "excludeCompletedCsStemDegree": false,
+      "excludedDegreeKeywords": []
+    },
+    "languageCeiling": {
+      "enabled": false,
+      "maxCefr": "C2",
+      "checkedLanguages": [],
+      "exemptLanguages": []
+    }
+  },
+  "decisionGate": {
+    "enabled": true,
+    "model": "gemini-decision-1",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/decisions",
+    "noFallback": true,
+    "dailyRequestCap": 15000,
+    "requestsPerMinute": 180,
+    "tokensPerMinute": 47500,
+    "concurrency": 6,
+    "maxDescriptionChars": 2500,
+    "minSubstantiveChars": 80,
+    "ineligibleProbThreshold": 0.75,
+    "minConfidenceForAutoReject": 0.85,
+    "eligibleMinNoul": 0.65,
+    "overallIneligibleMinProb": 0.85,
+    "timeoutSeconds": 30,
+    "maxRetries": 5,
+    "maxRetryDelaySeconds": 65
+  },
+  "freshness": {
+    "maxAgeDays": 30,
+    "timezone": "Europe/Berlin",
+    "ingestCooldownMinutes": 180
+  },
+  "scoring": {
+    "rerankPassageThreshold": 480,
+    "rrfK": 60,
+    "rrfWindowSize": 200,
+    "scoringPoolLimit": 0,
+    "topNCandidates": 0,
+    "priority1Boost": 0.25,
+    "tierADeltaFromTop": 0.25,
+    "tierBDeltaFromTop": 0.75,
+    "enforceTrackGate": false,
+    "embedModel": "nvidia/nemotron-3.5-embed-8b",
+    "embedDimensions": 4096,
+    "rerankModel": "nvidia/nemotron-3.5-rerank-8b"
+  },
+  "stage6": {
+    "tiers": [
+      "A",
+      "B"
+    ],
+    "allowUnclear": true
+  },
+  "atsDiscovery": {
+    "enabled": true,
+    "collinfoUrl": "https://index.commoncrawl.org/collinfo.json",
+    "cacheHours": 24,
+    "maxBoardsPerCycle": 25,
+    "cdxLimitPerPattern": 120,
+    "providers": [
+      "personio",
+      "workable",
+      "recruitee",
+      "greenhouse",
+      "lever",
+      "ashby"
+    ],
+    "seedSlugs": {
+      "personio": [
+        "1komma5grad"
+      ],
+      "workable": [
+        "011h"
+      ],
+      "recruitee": [
+        "personio"
+      ]
+    }
+  },
+  "blockedHosts": [
+    "linkedin.com",
+    "indeed.com"
+  ],
+  "boards": [
+    {
+      "id": "arbeitnow-de",
+      "type": "arbeitnow",
+      "company": "Arbeitnow",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=1",
+      "maxPages": 5,
+      "enabled": true
+    },
+    {
+      "id": "himalayas-remote",
+      "type": "himalayas",
+      "company": "Himalayas",
+      "url": "https://himalayas.app/jobs/api/search?limit=100",
+      "pageLimit": 100,
+      "maxPages": 4,
+      "enabled": true
+    },
+    {
+      "id": "jobicy-remote",
+      "type": "jobicy",
+      "company": "Jobicy",
+      "url": "https://jobicy.com/api/v2/remote-jobs?count=100",
+      "enabled": true
+    },
+    {
+      "id": "remoteok",
+      "type": "remoteok",
+      "company": "RemoteOK",
+      "url": "https://remoteok.com/api",
+      "enabled": true
+    },
+    {
+      "id": "weworkremotely-rss",
+      "type": "weworkremotely",
+      "company": "WeWorkRemotely",
+      "url": "https://weworkremotely.com/remote-jobs.rss",
+      "enabled": true
+    },
+    {
+      "id": "workingnomads",
+      "type": "workingnomads",
+      "company": "WorkingNomads",
+      "url": "https://www.workingnomads.com/api/exposed_jobs/",
+      "enabled": true
+    },
+    {
+      "id": "remotive",
+      "type": "remotive",
+      "company": "Remotive",
+      "url": "https://remotive.com/api/remote-jobs",
+      "quotaKey": "remotive",
+      "maxDailyRequests": 4,
+      "enabled": true
+    },
+    {
+      "id": "germantechjobs-de",
+      "type": "germantechjobs",
+      "company": "GermanTechJobs.de",
+      "url": "https://germantechjobs.de/api/jobsLight",
+      "detailBaseUrl": "https://germantechjobs.de/api/job/",
+      "maxDetails": 25,
+      "enabled": false
+    },
+    {
+      "id": "4dayweek",
+      "type": "4dayweek",
+      "company": "4dayweek.io",
+      "url": "https://4dayweek.io/api/v2/jobs",
+      "maxPages": 5,
+      "enabled": true
+    },
+    {
+      "id": "greenhouse-gitlab",
+      "type": "greenhouse",
+      "company": "GitLab",
+      "url": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs?content=true",
+      "detailBaseUrl": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs/",
+      "enabled": true
+    },
+    {
+      "id": "lever-spotify",
+      "type": "lever",
+      "company": "Spotify",
+      "url": "https://api.lever.co/v0/postings/spotify?mode=json",
+      "enabled": true
+    },
+    {
+      "id": "ashby-n8n",
+      "type": "ashby",
+      "company": "n8n",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/n8n",
+      "enabled": true
+    },
+    {
+      "id": "ashby-linear",
+      "type": "ashby",
+      "company": "Linear",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/linear",
+      "enabled": true
+    }
+  ]
+}

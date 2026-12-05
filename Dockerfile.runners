@@ -1,0 +1,19 @@
+FROM n8nio/runners:2.45.0
+
+USER root
+
+# Pre-create the SQLite volume mountpoint owned by runner (UID 1000)
+# so Docker initializes the named volume with writable permissions.
+RUN mkdir -p /data/sqlite && chown -R runner:runner /data/sqlite
+
+RUN cd /opt/runners/task-runner-python && \
+    uv pip install \
+    python-docx==1.2.0 \
+    lxml==6.1.3 \
+    httpx==0.28.1 \
+    pydantic==2.11.0 \
+    pypdf==5.3.0
+
+COPY n8n-task-runners.json /etc/n8n-task-runners.json
+
+USER runner

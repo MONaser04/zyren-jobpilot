@@ -1,0 +1,52 @@
+# config/models.yaml — Verified live NVIDIA NIM role chains, fixed critic & capabilities.
+# Probed against POST https://integrate.api.nvidia.com/v1/chat/completions & GET /v1/models (Nov 2026):
+# - Every active model returns HTTP 200 with structured json_schema_strict outputs and verified reasoning params.
+# - Primary (chain[0]) families for analyzer (minimaxai) and drafter (mistralai) strictly differ from critic (nvidia).
+
+llm:
+  analyzer:
+    chain:
+      - "minimaxai/minimax-m3.1-flash"
+      - "mistralai/mistral-large-4-1t-a52b"
+      - "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  drafter:
+    chain:
+      - "mistralai/mistral-large-4-1t-a52b"
+      - "minimaxai/minimax-m3.1-flash"
+      - "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  critic:
+    id: "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+models:
+  "minimaxai/minimax-m3.1-flash":
+    family: "minimaxai"
+    context: 131072
+    completion_cap: 16384
+    max_tokens: 6144
+    reasoning: "none"
+    reasoning_mode: "none"
+    structured_output: true
+    json_schema_strict: true
+  "mistralai/mistral-large-4-1t-a52b":
+    family: "mistralai"
+    context: 131072
+    completion_cap: 16384
+    max_tokens: 6144
+    reasoning: "low"
+    reasoning_mode: "effort"
+    structured_output: true
+    json_schema_strict: true
+  "nvidia/nemotron-3.5-super-vl-120b-a12b":
+    family: "nvidia"
+    context: 131072
+    completion_cap: 16384
+    max_tokens: 8192
+    reasoning: "low"
+    reasoning_mode: "budget"
+    reasoning_budget: 1200
+    structured_output: true
+    json_schema_strict: true
+
+retrieval:
+  embed: "nvidia/nemotron-3.5-embed-8b"
+  rerank: "nvidia/nemotron-3.5-rerank-8b"

@@ -1,0 +1,527 @@
+{
+  "id": "zyren-daily-job-pipeline",
+  "name": "ZYREN JobPilot - Daily Job Pipeline & Gmail Approval",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-1001-4000-8000-000000000001",
+      "name": "Daily 09:00 Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -680,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-1002-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -680,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom run_pipeline import run_n8n_stage_subprocess\n\nresult = run_n8n_stage_subprocess(['--stage', 'ingest'])\nreturn [{'json': result}]\n"
+      },
+      "id": "a1b2c3d4-1003-4000-8000-000000000003",
+      "name": "Stage 0 - Fetch & Prefilter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -440,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom run_pipeline import run_n8n_stage_subprocess\n\nitems_list = _items if '_items' in globals() else (_input.all() if '_input' in globals() else [])\nfirst = items_list[0] if items_list else {}\nprev = (first.get('json') if isinstance(first, dict) else getattr(first, 'json', {})) or {}\nrun_id = int(prev['run_id'])\n\nresult = run_n8n_stage_subprocess(['--stage', 'score', '--run-id', str(run_id)])\nreturn [{'json': result}]\n"
+      },
+      "id": "a1b2c3d4-1013-4000-8000-000000000013",
+      "name": "Stage 1-2 - Score & Shortlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom run_pipeline import run_n8n_stage_subprocess\n\nitems_list = _items if '_items' in globals() else (_input.all() if '_input' in globals() else [])\nfirst = items_list[0] if items_list else {}\nprev = (first.get('json') if isinstance(first, dict) else getattr(first, 'json', {})) or {}\nrun_id = int(prev['run_id'])\n\nresult = run_n8n_stage_subprocess(['--stage', 'rerank', '--run-id', str(run_id)])\nreturn [{'json': result}]\n"
+      },
+      "id": "a1b2c3d4-1014-4000-8000-000000000014",
+      "name": "Stage 3-4 - Rerank & Tiers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        40,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom run_pipeline import run_n8n_stage_subprocess\n\nitems_list = _items if '_items' in globals() else (_input.all() if '_input' in globals() else [])\nfirst = items_list[0] if items_list else {}\nprev = (first.get('json') if isinstance(first, dict) else getattr(first, 'json', {})) or {}\nrun_id = int(prev['run_id'])\n\nresult = run_n8n_stage_subprocess(['--stage', 'eligibility', '--run-id', str(run_id)])\nreturn [{'json': result}]\n"
+      },
+      "id": "a1b2c3d4-1015-4000-8000-000000000015",
+      "name": "Stage 5 - AI Eligibility",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom common.envutil import get_secret\nfrom dashboard_stats import build_n8n_compact_summary, collect_dashboard_stats\nfrom run_pipeline import run_n8n_stage_subprocess\n\nitems_list = _items if '_items' in globals() else (_input.all() if '_input' in globals() else [])\nfirst = items_list[0] if items_list else {}\nprev = (first.get('json') if isinstance(first, dict) else getattr(first, 'json', {})) or {}\nrun_id = int(prev['run_id'])\n\npayload = run_n8n_stage_subprocess(['--stage', 'export', '--run-id', str(run_id)])\napproval_email = get_secret('APPROVAL_EMAIL') or ''\nbundles = payload.get('exported_bundles') or []\nsummary_obj = build_n8n_compact_summary(collect_dashboard_stats())\nsummary_item = {\n    'json': {\n        'kind': 'dashboard_summary',\n        'approval_required': False,\n        'active_mode': payload.get('mode'),\n        'pause_for_gmail': payload.get('pause_for_gmail'),\n        'run_id': payload.get('run_id'),\n        'exported_bundles_this_run': len(bundles),\n        'run_stages': payload.get('stages'),\n        **summary_obj,\n    }\n}\nbundle_items = [\n    {\n        'json': {\n            **bundle,\n            'approval_required': bool(bundle.get('approval_required')),\n            'needs_review': bool(bundle.get('review_recommended', bundle.get('approval_required'))),\n            'approval_email': approval_email,\n            'run_id': payload.get('run_id'),\n        }\n    }\n    for bundle in bundles\n]\nreturn [summary_item, *bundle_items]\n"
+      },
+      "id": "a1b2c3d4-1016-4000-8000-000000000016",
+      "name": "Stage 6 - Draft, Critic & Export",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-approval-required",
+              "leftValue": "={{ $json.approval_required }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "id": "a1b2c3d4-1004-4000-8000-000000000004",
+      "name": "Filter Approval Required",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "a1b2c3d4-1005-4000-8000-000000000005",
+      "name": "Loop Over Bundles",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1020,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.approval_email }}",
+        "subject": "={{ '[JobPilot Approval] ' + $json.company + ' - ' + $json.title + ' (Tier ' + $json.tier + ' / ' + $json.verdict + ')' }}",
+        "message": "={{ 'Company: ' + $json.company + '\\nRole: ' + $json.title + '\\nLocation: ' + $json.location + '\\nEmployment Type: ' + $json.employment_type + '\\nMatch Tier: ' + $json.tier + '\\nEligibility Verdict: ' + $json.verdict + '\\nSame-Family Degraded: ' + String($json.same_family_degraded) + '\\nDetected Gaps: ' + $json.gaps_summary + '\\nBundle Directory: ' + $json.bundle_dir + '\\nCover Letter DOCX: ' + $json.docx_path + '\\nApply URL: ' + $json.apply_url + '\\nJob ID: ' + $json.job_id }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "buttonApprovalStyle": "primary",
+            "disapproveLabel": "Decline",
+            "buttonDisapprovalStyle": "secondary"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1b2c3d4-1006-4000-8000-000000000006",
+      "name": "Gmail Send and Wait for Approval",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "webhookId": "zyren-jobpilot-gmail-approval-hook",
+      "position": [
+        1260,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-job-id",
+              "name": "job_id",
+              "value": "={{ $('Loop Over Bundles').first().json.job_id }}",
+              "type": "number"
+            },
+            {
+              "id": "assign-company",
+              "name": "company",
+              "value": "={{ $('Loop Over Bundles').first().json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-title",
+              "name": "title",
+              "value": "={{ $('Loop Over Bundles').first().json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-bundle-dir",
+              "name": "bundle_dir",
+              "value": "={{ $('Loop Over Bundles').first().json.bundle_dir }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-approved",
+              "name": "approved",
+              "value": "={{ Boolean($json.data && $json.data.approved) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "assign-responded-at",
+              "name": "responded_at",
+              "value": "={{ ($json.data && $json.data.respondedAt) || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "a1b2c3d4-1007-4000-8000-000000000007",
+      "name": "Restore Job Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1500,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-approved-true",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "id": "a1b2c3d4-1008-4000-8000-000000000008",
+      "name": "If Approved",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1740,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import json\nimport subprocess\n\nresults = []\nfor item in _items:\n    data = item.get('json') or {}\n    job_id = data.get('job_id')\n    responded_at = str(data.get('responded_at') or '').strip()\n    proc = subprocess.run(\n        [\n            '/opt/runners/task-runner-python/.venv/bin/python',\n            '-I',\n            '-B',\n            '/workspace/scripts/run_pipeline.py',\n            '--record-approval',\n            '--job-id',\n            str(job_id),\n            '--decision',\n            'approved',\n            '--reason',\n            f'Gmail approval {responded_at}'.strip(),\n        ],\n        capture_output=True,\n        text=True,\n        check=False,\n    )\n    if proc.returncode != 0:\n        raise RuntimeError(f'record_approval(approved) failed for job_id={job_id}: {proc.stderr[-1000:]}')\n    results.append({'json': json.loads(proc.stdout)})\nreturn results\n"
+      },
+      "id": "a1b2c3d4-1009-4000-8000-000000000009",
+      "name": "Record Approved",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import json\nimport subprocess\n\nresults = []\nfor item in _items:\n    data = item.get('json') or {}\n    job_id = data.get('job_id')\n    responded_at = str(data.get('responded_at') or '').strip()\n    proc = subprocess.run(\n        [\n            '/opt/runners/task-runner-python/.venv/bin/python',\n            '-I',\n            '-B',\n            '/workspace/scripts/run_pipeline.py',\n            '--record-approval',\n            '--job-id',\n            str(job_id),\n            '--decision',\n            'rejected',\n            '--reason',\n            f'Gmail decline {responded_at}'.strip(),\n        ],\n        capture_output=True,\n        text=True,\n        check=False,\n    )\n    if proc.returncode != 0:\n        raise RuntimeError(f'record_approval(rejected) failed for job_id={job_id}: {proc.stderr[-1000:]}')\n    results.append({'json': json.loads(proc.stdout)})\nreturn results\n"
+      },
+      "id": "a1b2c3d4-1010-4000-8000-000000000010",
+      "name": "Record Rejected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "pythonNative",
+        "pythonCode": "import sys\n\nif '/workspace/scripts' not in sys.path:\n    sys.path.insert(0, '/workspace/scripts')\n\nfrom dashboard_stats import build_n8n_compact_summary, collect_dashboard_stats\n\ntry:\n    items_list = _items\nexcept NameError:\n    try:\n        items_list = _input.all()\n    except Exception:\n        items_list = []\n\nsummary_json = None\nextra_bundles = []\nfor it in items_list:\n    obj = it.get('json') if isinstance(it, dict) else getattr(it, 'json', {})\n    obj = obj or {}\n    if obj.get('kind') == 'dashboard_summary':\n        summary_json = dict(obj)\n    else:\n        extra_bundles.append(obj)\n\nif summary_json is None:\n    summary_json = {\n        'kind': 'dashboard_summary',\n        'approval_required': False,\n        **build_n8n_compact_summary(collect_dashboard_stats()),\n    }\n\nif extra_bundles:\n    summary_json['other_non_approval_bundles'] = len(extra_bundles)\n\nreturn [{'json': summary_json}]\n"
+      },
+      "id": "a1b2c3d4-1011-4000-8000-000000000011",
+      "name": "Pipeline Stats Snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage-by-Stage Visibility & Live Dashboard\n\nClick any stage node (**Stage 0 -> Stage 1-2 -> Stage 3-4 -> Stage 5 -> Stage 6**) after a run to inspect per-board ingest counts, top shortlisted candidates, tier assignments, AI eligibility verdicts/reasons, and exported bundles.\n\n- **Live Dashboard:** http://localhost:5678/webhook/jobpilot-dashboard\n- **In-n8n Summary:** Click **Pipeline Stats Snapshot** below.",
+        "height": 240,
+        "width": 720,
+        "color": 4
+      },
+      "id": "a1b2c3d4-1012-4000-8000-000000000012",
+      "name": "Dashboard Link Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 09:00 Schedule": {
+      "main": [
+        [
+          {
+            "node": "Stage 0 - Fetch & Prefilter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Stage 0 - Fetch & Prefilter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage 0 - Fetch & Prefilter": {
+      "main": [
+        [
+          {
+            "node": "Stage 1-2 - Score & Shortlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage 1-2 - Score & Shortlist": {
+      "main": [
+        [
+          {
+            "node": "Stage 3-4 - Rerank & Tiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage 3-4 - Rerank & Tiers": {
+      "main": [
+        [
+          {
+            "node": "Stage 5 - AI Eligibility",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage 5 - AI Eligibility": {
+      "main": [
+        [
+          {
+            "node": "Stage 6 - Draft, Critic & Export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage 6 - Draft, Critic & Export": {
+      "main": [
+        [
+          {
+            "node": "Filter Approval Required",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Approval Required": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Bundles",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pipeline Stats Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Bundles": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Gmail Send and Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Send and Wait for Approval": {
+      "main": [
+        [
+          {
+            "node": "Restore Job Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Job Context": {
+      "main": [
+        [
+          {
+            "node": "If Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Approved": {
+      "main": [
+        [
+          {
+            "node": "Record Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Approved": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Bundles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Rejected": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Bundles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "versionId": "a1b2c3d4-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
